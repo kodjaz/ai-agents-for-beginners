@@ -83,7 +83,7 @@ Foundry Local ошондой эле жабдууңуз үчүн моделдин
 
 ### Орнотуу
 
-Foundry Local'ды орнотуңуз (операциялык системаңыз үчүн [документтерди](https://learn.microsoft.com/azure/ai-foundry/foundry-local/) караңыз), анан анын иштеп жатканын текшериңиз:
+Foundry Local'ды орнотуңуз (операциялык системаңыз үчүн [документтерди](https://learn.microsoft.com/azure/foundry-local/get-started) караңыз), анан анын иштеп жатканын текшериңиз:
 
 ```bash
 # Install (example; follow the docs for your platform)
@@ -305,8 +305,8 @@ Foundry Local **OpenAI менен шайкеш HTTP эндпоинтин** ач�
 
 ## Кошумча булактар
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/foundry-local/" target="_blank">Microsoft Foundry Local документтери</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Microsoft Foundry документтери</a>
+- <a href="https://learn.microsoft.com/azure/foundry-local/get-started" target="_blank">Microsoft Foundry Local документтери</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Microsoft Foundry документтери</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
 - <a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html" target="_blank">Qwen function calling документтери</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>

@@ -222,7 +222,7 @@ pprint(json.loads(response_content))
 }
 ```
 
-Мурунку код мисалы бар notebook [бул жерде](../../../07-planning-design/code_samples/07-python-agent-framework.ipynb).
+[Foundry notebook'торун жөндөө](../00-course-setup/README.md#жөндөөнү-текшерүү) кадамдарын аткарып, андан кийин [пландоо notebook'ун](../../../07-planning-design/code_samples/07-python-agent-framework.ipynb) иштетиңиз. Андагы брондоо куралдары симуляция гана, ошондуктан саякат кызматтарынын кирүү маалыматтары талап кылынбайт.
 
 ### Кайталануучу пландоо
 

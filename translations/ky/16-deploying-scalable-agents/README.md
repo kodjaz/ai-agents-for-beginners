@@ -40,8 +40,10 @@
 Ошондой эле сизге керек болот:
 
 - **Azure жазылуусу** жана жок дегенде бир деплой кылынган чат модели бар **Microsoft Foundry долбоору**.
-- Аутентификациядан өткөн **Azure CLI** (`az login`).
+- Долбоордун каталогуна кирген **Azure CLI** жана долбоордогу **Foundry User** ролу. [Курсту орнотуу жана кирүүнү текшерүү кадамдарын](../00-course-setup/README.md#жөндөөнү-текшерүү) аткарыңыз.
 - Python 3.12+ жана репозиторийдеги [`requirements.txt`](../../../requirements.txt) файлындагы пакеттер.
+
+Бүт notebook үчүн бир деплой жана эс тутумдагы саясат маалыматтары жетиштүү. Маршруттоонун эки деңгээлин сынап көрүү үчүн `AZURE_AI_SMALL_MODEL` жана `AZURE_AI_LARGE_MODEL` өзгөрмөлөрүнө ошол эле долбоордогу чыныгы деплой аттарын коюңуз, мисалы, кичинекей деңгээл үчүн `gpt-6-luna`, чоң деңгээл үчүн `gpt-5-mini`. Тандоодон мурун [Foundry моделдерин колдонуудан чыгаруу графигин](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) текшериңиз. Кошумча Azure AI Search үчүн `AZURE_SEARCH_SERVICE_ENDPOINT` менен бирге `AZURE_SEARCH_API_KEY` өзгөрмөсүнө окуу үчүн гана арналган сурам ачкычын (query key) коюңуз. Учурдагы индексте (`contoso-policies` же `AZURE_SEARCH_INDEX_NAME`) издөөгө боло турган саясат тексти болушу жана ал алынуучу `content` талаасында кайтарылышы керек. Notebook индекске сурам гана жөнөтөт, аны түзбөйт жана толтурбайт.
 
 ## Прототиптен продакшнга: чынында эмне өзгөрөт
 
@@ -160,7 +162,7 @@ tracer = get_tracer()
 
 with tracer.start_as_current_span("support_request") as span:
     span.set_attribute("customer.tier", "enterprise")
-    span.set_attribute("routed.model", "gpt-5-nano")
+    span.set_attribute("routed.model", "gpt-6-luna")
     # agent execution is traced automatically inside this span
 ```
 
@@ -218,7 +220,7 @@ flowchart TB
 3. **Эс тутум:** сүйлөшүүнүн кезектери боюнча кардарды эстеп калуу.
 4. **Моделди маршруттоо:** татаалдык классификатору ар бир суроо-талапты кичинекей же чоң моделге багыттайт.
 5. **Жоопторду кэштөө:** кайталанган суроолорго кэштен жооп берилет.
-6. **Адамдын бекитүүсү:** белгилүү босогодон жогору акча кайтаруулар адам кол коймоюнча токтоп турат.
+6. **Адамдын бекитүүсү:** ар бир акча кайтаруу чечим кабыл алынганча токтоп турат, ал эми белгилүү босогодон жогору акча кайтарууларды адам бекитет.
 7. **Баалоо конвейери:** кичинекей офлайн тест топтому агентти баалайт жана релиз дарбазасы катары иштейт.
 8. **Байкалуучулук:** ар бир суроо-талаптын айланасында OpenTelemetry трассировкасы.
 
@@ -234,7 +236,7 @@ async def handle_support_request(query: str, customer_id: str) -> str:
         return cached
 
     # 2. Route by complexity to control cost.
-    model = "gpt-5-nano" if is_simple(query) else "gpt-5-mini"
+    model = "gpt-6-luna" if is_simple(query) else "gpt-5-mini"
 
     # 3. Run the agent inside a trace span for observability.
     with tracer.start_as_current_span("support_request") as span:
@@ -283,7 +285,7 @@ async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
     tests_file: tests/lesson-16-smoke-tests.json
 ```
 
-Агентиңиз деплой кылынгандан кийин аны **Actions** өтмөгүнөн Foundry долбоорунун эндпоинтин жана агенттин атын берип иштетиңиз. Федеративдик идентификацияга Foundry долбоорунун деңгээлинде **Azure AI User** ролу керек. Катмарларды пирамида катары элестетиңиз: смоук тесттер (жеткиликтүүбү жана жооп берип жатабы?) ар бир деплойдо иштейт, офлайн баалоо (чыгарууга жетиштүү жакшыбы?) жогорулатуудан мурун иштейт, ал эми онлайн баалоо (чыныгы чөйрөдө кандай иштеп жатат?) үзгүлтүксүз иштейт.
+Агентиңиз деплой кылынгандан кийин аны **Actions** өтмөгүнөн Foundry долбоорунун эндпоинтин жана агенттин атын берип иштетиңиз. Федеративдик идентификация агентти өзгөртпөстөн, эндпоинтти гана чакырат: ага агенттин деңгээлинде, ал эми бир нече агентти тестирлөө үчүн долбоордун деңгээлинде **Foundry Agent Consumer** ролун бериңиз. Катмарларды пирамида катары элестетиңиз: смоук тесттер (жеткиликтүүбү жана жооп берип жатабы?) ар бир деплойдо иштейт, офлайн баалоо (чыгарууга жетиштүү жакшыбы?) жогорулатуудан мурун иштейт, ал эми онлайн баалоо (чыныгы чөйрөдө кандай иштеп жатат?) үзгүлтүксүз иштейт.
 
 ## Билимди текшерүү
 
@@ -381,14 +383,26 @@ async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
 
 ## Кошумча булактар
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Microsoft Foundry документтери</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/agents/overview" target="_blank">Microsoft Foundry Agent Service'ке сереп</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Microsoft Foundry документтери</a>
+- <a href="https://learn.microsoft.com/azure/foundry/agents/overview" target="_blank">Microsoft Foundry Agent Service'ке сереп</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router" target="_blank">Microsoft Foundry'деги Model Router</a>
+- <a href="https://learn.microsoft.com/azure/foundry/openai/how-to/model-router" target="_blank">Microsoft Foundry'деги Model Router</a>
 - <a href="https://learn.microsoft.com/azure/search/search-what-is-azure-search" target="_blank">Azure AI Search</a>
 - <a href="https://opentelemetry.io/" target="_blank">OpenTelemetry</a>
 - <a href="https://github.com/marketplace/actions/ai-smoke-test" target="_blank">AI Smoke Test GitHub Action</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
+
+## Продакшнга чыгарууга даярсызбы?
+
+Сиз продакшн агенттин айланасындагы операциялык скелетти көрдүңүз: деплой паттерндери, баалоо дарбазалары, байкалуучулук, чыгымды көзөмөлдөө жана ишкана деңгээлиндеги коргоо чаралары. 17 жана 18-сабактар бул курсту локалдык агенттер жана агенттердин коопсуздугу менен улантат. Бул тажрыйбаларды бир агентте башынан аягына чейин бириктирген өзүнчө продакшн курсу керек болсо, муну караңыз:
+
+**[Building AI Agents From Zero To Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** курсу ирети менен өтүүгө ылайыкталган жана бир эле мисалды, **Developer Onboarding агентин** (жаңы иштеп чыгуучуларды ишке киргизүүчү агентти), колдонот. Ал агентти толук жашоо цикли аркылуу алып өтөт:
+
+- **Долбоорлоо**, андан кийин Microsoft Agent Framework менен **түзүү**.
+- Microsoft Foundry'де **баалоо**: бул сабакта колдонгон релиз дарбазасынын эле идеясы.
+- Хостингдеги агент катары **деплой кылуу** жана продакшнга даярдоо: башкаруу (governance), эс тутум, MCP аркылуу куралдар топтому жана A2A.
+
+Ал курс бул жерде каралган продакшн маселелерин бир агенттин толук жашоо цикли аркылуу байланыштырат.
 
 ## Мурунку сабак
 

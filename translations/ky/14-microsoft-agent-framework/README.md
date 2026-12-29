@@ -84,18 +84,31 @@ agent = client.as_agent(
 ```
 
 Өзүнчө Azure OpenAI эндпоинти үчүн [2-сабактагы Azure OpenAI мисалын](../../../02-explore-agentic-frameworks/code_samples/02-python-agent-framework-azure-openai.ipynb) караңыз.
-Эгер OpenAI'ды да колдонсоңуз, чөйрөңүздө `OPENAI_API_KEY` коюңуз. `OpenAIChatClient` Responses API'ды, ал эми `OpenAIChatCompletionClient` Chat Completions API'ды колдонот.
+
+Agent Framework'то эки OpenAI кардары да бар. Алардын айырмасы – кайсы API'ды чакырганында:
+
+• **`OpenAIChatClient`**: Responses API'ды колдонот. Бул курс агенттер жана куралдар үчүн колдонгон жаңыраак API.
+
+• **`OpenAIChatCompletionClient`**: Chat Completions API'ды колдонот. Бул көптөгөн учурдагы тиркемелер дагы эле пайдаланган, "билдирүүлөрдү жөнөтүп, билдирүү алуу" принцибиндеги эскирээк API.
+
+Бул курста эки кардар тең Microsoft Foundry'деги моделдин деплойуна туташат. Аларга [курсту орнотуу колдонмосундагы](../00-course-setup/README.md) `AZURE_OPENAI_ENDPOINT` жана `AZURE_OPENAI_DEPLOYMENT` маанилерин колдонуп, `azure_endpoint` жана `credential` бересиз:
 
 ```python
 from agent_framework.openai import OpenAIChatClient, OpenAIChatCompletionClient
 
-responses_agent = OpenAIChatClient(model="gpt-5-mini").as_agent(
-    name="WeatherBot", instructions="You are a helpful weather assistant."
-)
-chat_agent = OpenAIChatCompletionClient(model="gpt-5-mini").as_agent(
-    name="HelpfulAssistant", instructions="You are a helpful assistant."
-)
+endpoint = os.environ["AZURE_OPENAI_ENDPOINT"]
+deployment = os.environ["AZURE_OPENAI_DEPLOYMENT"]
+credential = AzureCliCredential()
+
+responses_agent = OpenAIChatClient(
+    model=deployment, azure_endpoint=endpoint, credential=credential
+).as_agent(name="WeatherBot", instructions="You are a helpful weather assistant.")
+chat_agent = OpenAIChatCompletionClient(
+    model=deployment, azure_endpoint=endpoint, credential=credential
+).as_agent(name="HelpfulAssistant", instructions="You are a helpful assistant.")
 ```
+
+Кайсынысын тандаарыңызды билбесеңиз, `OpenAIChatClient`'ти тандаңыз. `model` мааниси – Foundry'деги деплойуңуздун аты, ошондуктан ал OpenAI'дын графигине эмес, [Foundry моделдерин колдонуудан чыгаруу графигине](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) баш ийет.
 
 OpenAI менен шайкеш Chat Completions эндпоинти үчүн анын базалык URL'ин жана моделин көрсөтүңүз.
 Бул [MiniMax](https://platform.minimaxi.com/) мисалы `MINIMAX_API_KEY`'ди да талап кылат.
@@ -233,57 +246,97 @@ async def logging_chat_middleware(
 
 **Агенттин эс тутуму**
 
-`Агенттик эс тутум` сабагында каралгандай, эс тутум агентке ар кандай контексттерде иштөөгө мүмкүндүк берүүчү маанилүү элемент. MAF эс тутумдун бир нече ар кандай түрүн сунуштайт:
+[Агенттин эс тутуму сабагында](../13-agent-memory/README.md) эс тутум эмне үчүн маанилүү экенин көрдүңүз: ал агентке сиз айткан нерселерди эстеп калууга мүмкүндүк берет, ошондуктан бир эле нерсени кайталап айтуунун кереги жок. Microsoft Agent Framework эс тутум үчүн үч курамдык бөлүктү берет жана ар бири мурункусуна таянат. Үчөө тең бир убакта керек эмес. Сессиялардан баштап, калгандарын агентиңизге керек болгондо кошуңуз.
 
-*Эс тутумдагы сактагыч (In-Memory)*
+*Сессиялар менен кыска мөөнөттүү эс тутум*
 
-Бул тиркеме иштеп жаткан учурда сессияларда сакталган эс тутум.
+**Сессия** бир маектин тарыхын сактайт. Аны сиз сүйлөшүп жатканда агент жазып турган блокнот катары элестетиңиз. Сессиялар менен жогорудагы агенттин сессиялары бөлүмүндө тааныштыңыз:
 
 ```python
 session = agent.create_session()
-response = await agent.run("Hello, I am here to help you book travel. Where would you like to go?", session=session)
+await agent.run("Hi, I'd like to plan a trip to Lisbon.", session=session)
 ```
 
-*Туруктуу билдирүүлөр*
+Кошумча эч нерсе жөндөөнүн кереги жок. Agent Framework билдирүүлөрдү сессияда сиз үчүн сактайт. Ал үчүн `InMemoryHistoryProvider` деген ичине курулган **тарых провайдерин** (билдирүүлөрдү жүктөп, сактаган компонентти) колдонот. Бул блокнот программаңыз иштеп турганда гана сакталат.
 
-Бул эс тутум ар кандай сессиялар бою маек тарыхын сактоодо колдонулат. Ал `chat_message_store_factory` аркылуу аныкталат:
+*Маекти кийинчерээк улантуу үчүн сактоо*
+
+Тиркемеңиз кайра иштетилгенден кийин маекти улантуу үчүн сессияны сактап, кайра жүктөңүз. `to_dict()` сессияны тарыхы менен кошо JSON катары сактоого боло турган жөнөкөй маалыматка айлантат:
 
 ```python
-from agent_framework import ChatMessageStore
+import json
 
-# Create a custom message store
-def create_message_store():
-    return ChatMessageStore()
+from agent_framework import AgentSession
 
-agent = ChatAgent(
-    chat_client=OpenAIChatClient(),
-    instructions="You are a Travel assistant.",
-    chat_message_store_factory=create_message_store
-)
+# Save the conversation, for example when the user closes the app.
+with open("trip_session.json", "w", encoding="utf-8") as file:
+    json.dump(session.to_dict(), file)
 
+# Later, load it and carry on where you left off.
+with open("trip_session.json", encoding="utf-8") as file:
+    restored_session = AgentSession.from_dict(json.load(file))
+
+response = await agent.run("Where am I going again?", session=restored_session)
+print(response.text)
 ```
 
-*Динамикалык эс тутум*
+Калыбына келтирилген сессияда мурунку билдирүүлөр сакталып калгандыктан, агент "Lisbon" деп жооп бере алат. Чыныгы тиркеме адатта ар бир колдонуучунун сакталган сессиясын локалдык файлда эмес, маалымат базасында сактайт.
 
-Бул эс тутум агенттер иштетилээрден мурун контекстке кошулат. Бул эс тутумдар mem0 сыяктуу тышкы кызматтарда сакталышы мүмкүн:
+*Контекст провайдерлери менен узак мөөнөттүү эс тутум*
+
+Кээде агент *ар башка* маектердин ортосунда бир фактыны, мисалы, саякатчынын жактырган ордун, эстеп калышы керек. Муну **контекст провайдери** (context provider) аткарат. Бул – Agent Framework ар бир иштетүүдө чакырган эки hook'у бар чакан класс:
+
+• **`before_run`**: Модель чакырылганга чейин иштейт. Аны агент эстеши керек болгон нерсени кошуу үчүн колдонуңуз, мисалы, "Бул саякатчы терезе жагындагы орунду жактырат".
+
+• **`after_run`**: Модель жооп бергенден кийин иштейт. Аны сактап коюуга арзырлык жаңы фактыларды байкоо үчүн колдонуңуз.
+
+Каалоолордун бир түрүн эстеп калган чакан провайдер:
 
 ```python
-from agent_framework.mem0 import Mem0Provider
+from agent_framework import ContextProvider
 
-# Using Mem0 for advanced memory capabilities
-memory_provider = Mem0Provider(
-    api_key="your-mem0-api-key",
-    user_id="user_123",
-    application_id="my_app"
-)
 
-agent = ChatAgent(
-    chat_client=OpenAIChatClient(),
-    instructions="You are a helpful assistant with memory.",
-    context_providers=memory_provider
-)
+class TravelPreferences(ContextProvider):
+    """Remembers seat preferences the traveler mentions."""
 
+    def __init__(self) -> None:
+        super().__init__(source_id="travel_preferences")
+        self.preferences: set[str] = set()
+
+    async def before_run(self, *, agent, session, context, state) -> None:
+        # Tell the model what we already know before it answers.
+        if self.preferences:
+            context.extend_instructions(
+                self.source_id,
+                "Traveler preferences: " + ", ".join(sorted(self.preferences)),
+            )
+
+    async def after_run(self, *, agent, session, context, state) -> None:
+        # Remember a preference if the traveler just mentioned one.
+        for message in context.input_messages:
+            if "window seat" in message.text.lower():
+                self.preferences.add("prefers a window seat")
 ```
+
+Аны колдонуу үчүн провайдерди бул сабактын башында түзгөн ошол эле `client` менен `as_agent()`'ке бериңиз:
+
+```python
+agent = client.as_agent(
+    name="TravelAgent",
+    instructions="You are a friendly travel assistant.",
+    context_providers=[TravelPreferences()],
+)
+
+await agent.run("I always book a window seat.", session=agent.create_session())
+
+# A brand-new session has no shared history, but the provider still remembers.
+response = await agent.run("Which seat should I choose?", session=agent.create_session())
+print(response.text)
+```
+
+Экинчи иштетүү жаңы сессияны баштайт, ошондуктан ал биринчи маекти көрө албайт. Ошентсе да агент терезе жагындагы орунду сунуштайт, анткени `before_run` сакталган каалоону анын нускамаларына кошкон. Сессиялар да мурункудай эле иштей берет: өзүңүздүкүн бербесеңиз, Agent Framework ичине курулган тарых провайдерин автоматтык түрдө кошот.
+
+Бул мисал бардык колдонуучулардын каалоолорун эс тутумда чогуу сактайт, үйрөнүү үчүн бул жетиштүү. Чыныгы тиркемеде аларды ар бир колдонуучу үчүн өзүнчө маалымат базасында сактайсыз. Даяр эс тутум кызматтары да ушундай эле туташтырылат. Мисалы, кошумча `agent-framework-mem0` пакети (жазылып жаткан учурда алдын ала чыгарылган версия) эс тутумдарды [Mem0](../13-agent-memory/README.md#mem0)'до сактаган `Mem0ContextProvider`'ди берет.
 
 **Агенттин байкоосу**
 
@@ -434,9 +487,9 @@ if __name__ == "__main__":
 
 - **Маектер**: Кардарлар `previous_response_id` же `conversation` ID'син берүү менен маекти улантышат. Эгер графыңыз LangGraph checkpointer'и менен компиляцияланса, Foundry маектин абалын текшерүү чекитине байлайт (продакшнда туруктуу checkpointer колдонуңуз; `MemorySaver` жергиликтүү тестирлөө үчүн жарайт).
 - **Human-in-the-loop**: Эгер графыңыз LangGraph'тын `interrupt()` функциясын колдонсо, `ResponsesHostServer` күтүлүп жаткан үзгүлтүктү Responses'тун `function_call` / `mcp_approval_request` элементи катары көрсөтөт, ал эми кардарлар тиешелүү `function_call_output` / `mcp_approval_response` менен улантышат.
-- **Foundry'ге деплой кылуу**: Azure Developer CLI'ды колдонуңуз – `azd ext install azure.ai.agents`, `azd ai agent init -m <manifest>`, `azd ai agent run` (жергиликтүү, Docker талап кылынат), андан кийин `azd provision` жана `azd deploy`. Хостингдеги агентти деплой кылуу үчүн **Foundry Project Manager** ролу талап кылынат.
+- **Foundry'ге деплой кылуу**: Бул локалдык `ResponsesHostServer` мисалы өзүнчө Foundry деплойунун шаблону эмес. Чыныгы деплой үчүн учурдагы [хостингдеги агенттер боюнча тез баштоо колдонмосун](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent) аткарып, анын LangChain/LangGraph жолун тандаңыз жана колдоого алынып турган [Foundry хостингдеги агент мисалын](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic) колдонуңуз. Деплой **Foundry Project Manager** ролун жана долбоордун кошумча алдын ала талаптарын керектейт; ресурстарды түзүүдөн мурун шаблонду карап чыгыңыз.
 
-Бул мисалдын иштей турган версиясы [code-samples/14-langchain-hosted-agent.py](../../../14-microsoft-agent-framework/code-samples/14-langchain-hosted-agent.py) файлында жайгашкан. Толук колдонмо (Invocations протоколу, атайын сурам схемалары жана көйгөйлөрдү чечүү) үчүн [LangGraph агенттерин Foundry'дин хостингдеги агенттери катары жайгаштыруу](https://learn.microsoft.com/azure/foundry/how-to/develop/langchain-hosted-agents) барагын караңыз.
+Бул мисалдын локалдык түрдө иштей турган версиясы [code-samples/14-langchain-hosted-agent.py](../../../14-microsoft-agent-framework/code-samples/14-langchain-hosted-agent.py) файлында жайгашкан. LangGraph хостинги боюнча толук колдонмо, анын ичинде Invocations протоколу, атайын сурам схемалары жана көйгөйлөрдү чечүү үчүн [LangGraph агенттерин Foundry'дин хостингдеги агенттери катары жайгаштыруу](https://learn.microsoft.com/azure/foundry/how-to/develop/langchain-hosted-agents) барагын караңыз.
 
 ## Код мисалдары
 

@@ -8,6 +8,8 @@
 
 ## Киришүү
 
+[Көп агенттүү notebook](../../../08-multi-agent/code_samples/08-python-agent-framework.ipynb) бардык агенттер үчүн Foundry'деги бир эле деплойду колдонот. [Курсту орнотуу](../00-course-setup/README.md#жөндөөнү-текшерүү) кадамдарын аткарыңыз. Бул notebook үчүн Bing туташуусу талап кылынбайт.
+
 Бул сабакта төмөнкү суроолорго жооп издейбиз:
 
 - Көп агенттүү системалар кандай сценарийлерде колдонулат?
@@ -187,7 +189,7 @@
 
 ## Кошумча булактар
 
-- <a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Agent Framework документациясы</a>
+- <a href="https://learn.microsoft.com/agent-framework/overview/" target="_blank">Microsoft Agent Framework документациясы</a>
 - <a href="https://www.analyticsvidhya.com/blog/2024/10/agentic-design-patterns/" target="_blank">Агенттик паттерндер</a>
 
 

@@ -8,6 +8,8 @@
 
 ## Киришүү
 
+[Python notebook'у](../../../05-agentic-rag/code_samples/05-python-agent-framework.ipynb) үчүн [Foundry notebook'торун жөндөө](../00-course-setup/README.md#жөндөөнү-текшерүү) кадамдарын аткарыңыз. Анын билим базасы эс тутумда сакталат: Azure AI Search кызматы, индекс же ачкыч талап кылынбайт.
+
 Бул сабакта:
 
 - **Агенттик RAG'ды түшүнүү:** Чоң тил моделдери (LLM) тышкы маалымат булактарынан маалымат алып жатып, кийинки кадамдарын өз алдынча пландаган AI'дагы жаңы парадигма менен таанышасыз.
@@ -121,7 +123,7 @@
 ## Кошумча булактар
 
 - <a href="https://learn.microsoft.com/training/modules/use-own-data-azure-openai" target="_blank">Azure OpenAI Service менен Retrieval Augmented Generation'ду (RAG) ишке ашыруу: Azure OpenAI Service менен өз маалыматтарыңызды кантип колдонууну үйрөнүңүз. Бул Microsoft Learn модулу RAG'ды ишке ашыруу боюнча толук колдонмо берет</a>
-- <a href="https://learn.microsoft.com/azure/ai-studio/concepts/evaluation-approach-gen-ai" target="_blank">Microsoft Foundry менен генеративдик AI тиркемелерин баалоо: Бул макала ачык маалымат топтомдорунда моделдерди баалоону жана салыштырууну, анын ичинде агенттик AI тиркемелерин жана RAG архитектураларын камтыйт</a>
+- <a href="https://learn.microsoft.com/azure/foundry/concepts/observability" target="_blank">Microsoft Foundry'де баалоо жана байкоо</a>
 - <a href="https://weaviate.io/blog/what-is-agentic-rag" target="_blank">What is Agentic RAG | Weaviate</a>
 - <a href="https://ragaboutit.com/agentic-rag-a-complete-guide-to-agent-based-retrieval-augmented-generation/" target="_blank">Agentic RAG: A Complete Guide to Agent-Based Retrieval Augmented Generation – News from generation RAG</a>
 - <a href="https://huggingface.co/learn/cookbook/agent_rag" target="_blank">Agentic RAG: turbocharge your RAG with query reformulation and self-query! Hugging Face Open-Source AI Cookbook</a>

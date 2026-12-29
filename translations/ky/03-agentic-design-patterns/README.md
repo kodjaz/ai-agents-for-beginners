@@ -88,6 +88,8 @@
 
 ## Код мисалдары
 
+01 жана 02-сабактардагы эле CLI аркылуу кирүүнү, Foundry долбоорун жана моделдин деплойун колдонуңуз. Эгер кирүү маалыматтарына байланыштуу ката чыкса, аккаунтту алмаштыруудан мурун [тенантты, жазылууну жана долбоордогу ролду](../00-course-setup/README.md#жөндөөнү-текшерүү) текшериңиз.
+
 - Python: [Agent Framework](../../../03-agentic-design-patterns/code_samples/03-python-agent-framework.ipynb)
 - .NET: [Agent Framework](../../../03-agentic-design-patterns/code_samples/03-dotnet-agent-framework.md)
 

@@ -25,6 +25,8 @@
 
 Бул курстун сабактары AI агенттерди түзүүнүн негиздерин камтыйт. Ар бир сабак өз темасына арналган, ошондуктан каалаган жеринен баштай берсеңиз болот!
 
+Сунушталган окуу жолун жана ар бир сабак боюнча кайталоо суроолорун көргүңүз келсе, [окуу колдонмосун (Study Guide)](../../STUDY_GUIDE.md) караңыз.
+
 Эгер генеративдик AI моделдери менен биринчи жолу иштеп жатсаңыз, адегенде [Generative AI For Beginners](https://aka.ms/genai-beginners) курсубузду караңыз. Анда GenAI менен иштөө боюнча 21 сабак бар.
 
 Бул репого [жылдызча (🌟) басып](https://docs.github.com/en/get-started/exploring-projects-on-github/saving-repositories-with-stars?WT.mc_id=academic-105485-koreyst) коюуну жана кодду иштетүү үчүн [форк кылууну](https://github.com/microsoft/ai-agents-for-beginners/fork) унутпаңыз.
@@ -37,14 +39,14 @@
 
 Курстун ар бир сабагында код мисалдары бар, алар `code_samples` папкасында жайгашкан. Өзүңүздүн көчүрмөңүздү түзүү үчүн [бул репону форк кылсаңыз](https://github.com/microsoft/ai-agents-for-beginners/fork) болот.
 
-Көнүгүүлөрдөгү код мисалдары Microsoft Agent Framework менен Microsoft Foundry Agent Service V2'ни колдонот:
+Негизги Python notebook'тору Microsoft Agent Framework агенттерин Jupyter ядроңузда (kernel) иштетип, Microsoft Foundry долбоорундагы Responses API'ды чакырат. Notebook'ту иштетүү агентти деплой кылбайт. Башкарылуучу промпт агенттер жана өз кодуңузду хостингдеги агент катары деплой кылуу кийинки сабактарда каралат.
 
-- [Microsoft Foundry](https://aka.ms/ai-agents-beginners/ai-foundry) – Azure аккаунту талап кылынат
+- [Microsoft Foundry](https://aka.ms/ai-agents-beginners/ai-foundry) – булуттагы мисалдар үчүн Azure жазылуусу талап кылынат. Жеке Microsoft аккаунтун колдонсоңуз болот, жумуш же окуу жайынын аккаунту жана жаңы тенант талап кылынбайт. Кирүү жана долбоорго жетүү боюнча [Курсту орнотуу](./00-course-setup/README.md) бөлүмүн караңыз.
 
 Бул курста Microsoft'тун төмөнкү AI агент фреймворктору жана кызматтары колдонулат:
 
 - [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/)
-- [Microsoft Foundry Agent Service V2](https://aka.ms/ai-agents-beginners/ai-agent-service)
+- [Microsoft Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 
 Айрым код мисалдары OpenAI менен шайкеш келген башка провайдерлерди да колдойт, мисалы [MiniMax](https://platform.minimaxi.com/). Ал чоң контексттүү моделдерди (204K токенге чейин) сунуштайт. Жөндөө боюнча толук маалыматты [Курсту орнотуу](./00-course-setup/README.md) бөлүмүнөн караңыз.
 
@@ -60,8 +62,8 @@
 
 ## 📂 Ар бир сабакта эмне бар
 
-- README файлындагы жазуу түрүндөгү сабак жана кыска видео
-- Microsoft Agent Framework менен Microsoft Foundry'ни колдонгон Python код мисалдары
+- README файлындагы жазуу түрүндөгү сабак жана бар болсо, видео
+- Python жана/же .NET код мисалдары; булуттагы Python мисалдарынын көбү Microsoft Agent Framework менен Microsoft Foundry'ни колдонот
 - Билимиңизди улантуу үчүн кошумча булактарга шилтемелер
 
 
@@ -84,8 +86,8 @@
 | Агенттин эс тутумун башкаруу                  | [Шилтеме](./13-agent-memory/README.md)     |      [Видео](https://youtu.be/QrYbHesIxpw?si=vZkVwKrQ4ieCcIPx)                                                      |                                                                                        |
 | Microsoft Agent Framework менен таанышуу      | [Шилтеме](./14-microsoft-agent-framework/README.md)                            |                                                            |                                                                                        |
 | Компьютерди башкарган агенттерди (CUA) түзүү  | [Шилтеме](./15-browser-use/README.md)     |                                                            | [Шилтеме](https://docs.browser-use.com/examples/templates/playwright-integration)         |
-| Масштабдалуучу агенттерди деплой кылуу           | [Шилтеме](./16-deploying-scalable-agents/README.md) |                                                    | [Шилтеме](https://learn.microsoft.com/azure/ai-foundry/agents/overview)                   |
-| Локалдык AI агенттерди түзүү                  | [Шилтеме](./17-creating-local-ai-agents/README.md)  |                                                    | [Шилтеме](https://learn.microsoft.com/azure/ai-foundry/foundry-local/)                    |
+| Масштабдалуучу агенттерди деплой кылуу           | [Шилтеме](./16-deploying-scalable-agents/README.md) |                                                    | [Шилтеме](https://learn.microsoft.com/azure/foundry/agents/overview)                   |
+| Локалдык AI агенттерди түзүү                  | [Шилтеме](./17-creating-local-ai-agents/README.md)  |                                                    | [Шилтеме](https://learn.microsoft.com/azure/foundry-local/get-started)                    |
 | AI агенттердин коопсуздугун камсыздоо         | [Шилтеме](./18-securing-ai-agents/README.md)  |                                                            | [Шилтеме](https://aka.ms/ai-agents-beginners/collection?WT.mc_id=academic-105485-koreyst) |
 
 > **Эскертүү:** Бардык сабактардын README файлдары кыргызчага которулду. Код мисалдары жана код ичиндеги комментарийлер азырынча англис тилинде. Котормодо так эместик кездешсе, [англисче түп нускасын](../../README.md) караңыз.

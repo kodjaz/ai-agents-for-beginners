@@ -168,16 +168,16 @@ print(analysis_result)
 
 ## Microsoft Agent Framework (MAF)
 
-Microsoft Agent Framework `FoundryChatClient` аркылуу AI агенттерди түзүү үчүн жөнөкөйлөштүрүлгөн SDK берет. Ал иштеп чыгуучуларга Azure OpenAI моделдерин колдонгон, ичине курулган курал чакыруусу, маекти башкаруусу жана Azure идентификациясы аркылуу ишкана деңгээлиндеги коопсуздугу бар агенттерди түзүүгө мүмкүндүк берет.
+Microsoft Agent Framework агенттерди жана көп агенттүү иш агымдарын түзүү үчүн SDK'ларды берет. `FoundryChatClient` тиркемеңизди Foundry долбоорундагы моделдин деплойуна туташтырат; ал Foundry башкарган агентти түзбөйт жана жарыялабайт. Код жана куралдар чакырган процесстин ичинде иштейт, ал эми Azure идентификациясы ачкычсыз кирүүнү камсыз кылат.
 
 **Колдонуу учурлары**: Куралдарды колдонгон, көп кадамдуу иш агымдары бар жана ишкана системалары менен интеграцияланган продакшнга даяр AI агенттерди түзүү.
 
 Microsoft Agent Framework'тун айрым маанилүү негизги түшүнүктөрү:
 
-- **Агенттер**. Агент `FoundryChatClient` аркылуу түзүлүп, аты, нускамалары жана куралдары менен жөндөлөт. Агент:
-  - Azure OpenAI моделдерин колдонуп, **колдонуучунун билдирүүлөрүн иштетип**, жооп түзөт.
+- **Агенттер**. `FoundryChatClient` – моделдин кардары. `provider.as_agent()` чакыруусу тиркемеңизде аты, нускамалары жана куралдары менен жөндөлгөн Agent Framework агентин түзөт. Агент:
+  - Foundry долбооруңуздагы моделдин деплойун колдонуп, **колдонуучунун билдирүүлөрүн иштетип**, жооп түзөт.
   - Маектин контекстине жараша **куралдарды** автоматтык түрдө **чакырат**.
-  - Бир нече өз ара аракеттешүүнүн ортосунда **маектин абалын сактайт**.
+  - Тиркемеңиз ошол эле thread'ди кайра колдонгондо **маекти улантат**.
 
   Агентти кантип түзүүнү көрсөткөн код үзүндүсү:
 
@@ -196,8 +196,12 @@ Microsoft Agent Framework'тун айрым маанилүү негизги тү
         instructions="You are a helpful assistant.",
     )
 
-    response = await agent.run("Hello, World!")
-    print(response)
+    thread = agent.get_new_thread()
+    response = await agent.run("Hello, World!", thread=thread)
+    print(response.text)
+
+    follow_up = await agent.run("Can you expand on that?", thread=thread)
+    print(follow_up.text)
     ```
 
 - **Куралдар**. Фреймворк куралдарды агент автоматтык түрдө чакыра алган Python функциялары катары аныктоону колдойт. Куралдар агентти түзүп жатканда катталат:
@@ -205,7 +209,7 @@ Microsoft Agent Framework'тун айрым маанилүү негизги тү
     ```python
     def get_weather(location: str) -> str:
         """Get the current weather for a location."""
-        return f"The weather in {location} is sunny, 72°F."
+        return f"The weather in {location} is sunny, 72\u00b0F."
 
     agent = provider.as_agent(
         name="weather_agent",
@@ -240,111 +244,67 @@ Microsoft Foundry Agent Service (мурдагы аты Azure AI Agent Service) �
 
 Foundry идентификацияны, масштабдоону жана байкоо (observability) мүмкүнчүлүгүн берет. Агенттин кайсы түрүн тандооңуз оркестрацияны Foundry башкарабы же сиздин өз агент кодуңуз иштейби, ошону аныктайт.
 
-Бул курс Microsoft Agent Framework'ту Foundry Agent Service V2 менен бирге колдонот. Хостингди Foundry башкарышын кааласаңыз, фреймворк кодуңузду хостингдеги агент катары деплой кылыңыз.
+Негизги Python notebook'у агентти ядроңузда (kernel) иштетип, сурамдарды долбоордун Responses API'ына жөнөтөт. Агентти анын ордуна Foundry'де иштетүү үчүн башкарылуучу промпт агент түзүңүз же фреймворк кодуңузду хостингдеги агент катары деплой кылыңыз.
 
-Preview статусу мүмкүнчүлүккө жараша болот. Microsoft Copilot harness (preview) – бул кошумча иштөө чөйрөсү, бүтүндөй кызматтын статусу эмес.
+### Башкарылуучу промпт агентти түзүү
 
-Төмөнкү SDK үзүндүлөрү жана thread/run түшүнүктөрү курстун V2 Responses API стегин эмес, Agent Service'тин эски API'ын көрсөтөт. Учурдагы модель үчүн [промпт агенттер боюнча учурдагы документацияны](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents) колдонуңуз. Эски мисал колдонуучу аныктаган куралы бар агентти түзөт:
+`provider.as_agent()`'тен айырмаланып, `project.agents.create_version()` версияланган аныктаманы долбооруңузда сактайт. Бул мисал [Курсту орнотуу](../00-course-setup/README.md) бөлүмүндөгү конфигурацияны колдонот. Ал меню боюнча жардамчыга бир эле маекте эки суроо берет, андан кийин маекти жана өзү түзгөн версияны өчүрөт.
 
 ```python
-import asyncio
-from azure.identity import DefaultAzureCredential
+import os
+from uuid import uuid4
+
 from azure.ai.projects import AIProjectClient
+from azure.ai.projects.models import PromptAgentDefinition
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-# Define tool functions
-def get_specials() -> str:
-    """Provides a list of specials from the menu."""
-    return """
-    Special Soup: Clam Chowder
-    Special Salad: Cobb Salad
-    Special Drink: Chai Tea
-    """
-
-def get_item_price(menu_item: str) -> str:
-    """Provides the price of the requested menu item."""
-    return "$9.99"
-
-
-async def main() -> None:
-    credential = DefaultAzureCredential()
-    project_client = AIProjectClient.from_connection_string(
-        credential=credential,
-        conn_str="your-connection-string",
+load_dotenv()
+tenant_id = os.getenv("AZURE_TENANT_ID", "").strip()
+credential = AzureCliCredential(tenant_id=tenant_id) if tenant_id else AzureCliCredential()
+with AIProjectClient(endpoint=os.environ["AZURE_AI_PROJECT_ENDPOINT"], credential=credential) as project:
+    agent = project.agents.create_version(
+        agent_name=f"menu-host-{uuid4().hex[:8]}",
+        definition=PromptAgentDefinition(
+            model=os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"],
+            instructions="Answer questions about today's menu: clam chowder, Cobb salad and chai tea.",
+        ),
     )
-
-    agent = project_client.agents.create_agent(
-        model="gpt-5-mini",
-        name="Host",
-        instructions="Answer questions about the menu.",
-        tools=[get_specials, get_item_price],
-    )
-
-    thread = project_client.agents.create_thread()
-
-    user_inputs = [
-        "Hello",
-        "What is the special soup?",
-        "How much does that cost?",
-        "Thank you",
-    ]
-
-    for user_input in user_inputs:
-        print(f"# User: '{user_input}'")
-        message = project_client.agents.create_message(
-            thread_id=thread.id,
-            role="user",
-            content=user_input,
-        )
-        run = project_client.agents.create_and_process_run(
-            thread_id=thread.id, agent_id=agent.id
-        )
-        messages = project_client.agents.list_messages(thread_id=thread.id)
-        print(f"# Agent: {messages.data[0].content[0].text.value}")
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        with project.get_openai_client(agent_name=agent.name) as client:
+            conversation = client.conversations.create()
+            try:
+                for question in ("What is today's soup?", "Which drink goes with it?"):
+                    reply = client.responses.create(
+                        input=question,
+                        conversation=conversation.id,
+                    )
+                    print(reply.output_text)
+            finally:
+                client.conversations.delete(conversation.id)
+    finally:
+        project.agents.delete(agent_name=agent.name)
 ```
+
+### Microsoft Copilot harness (preview) менен промпт агент түзүү
+
+Harness – бул агенттин башка түрү эмес, **жаңы промпт агент** үчүн кошумча иштөө чөйрөсү. [Курсту орнотуу](../00-course-setup/README.md) кадамдарын аткаргандан кийин [harness'ти түзүү жана чакыруу мисалын](../../../02-explore-agentic-frameworks/code_samples/02-foundry-harness-agent.py) репозиторийдин түпкү папкасынан иштетиңиз. Ал `.env` файлындагы долбоордун эндпоинтин жана моделдин деплойун колдонуп, аты кайталангыс промпт агент түзөт, аны агенттин деңгээлиндеги Responses кардары аркылуу чакырат, андан кийин маекти жана агентти өчүрөт.
+
+Мисал harness'тен өзүнүн обочолонгон иш мейкиндигинде ойдон чыгарылган саякат маршрутун түзүп, окуп чыгууну суранат. Иш мейкиндигинин ичине курулган куралдары демейки боюнча иштетилген, бирок моделдердин жана куралдардын жеткиликтүүлүгү долбоордун аймагына жана кызматтын саясатына жараша болот. Долбоордо **Foundry User** ролу керек, ал эми модель harness колдоого алынган аймакта ой жүгүртүүнү жана курал чакырууну колдошу керек. Preview мүмкүнчүлүктөрү өзгөрүшү мүмкүн жана Microsoft Foundry harness preview'ун продакшн үчүн сунуштабайт. Harness ачык көрсөтүлгөн маекти жана агенттин деңгээлиндеги эндпоинтти талап кылат; аны долбоордун деңгээлиндеги Responses эндпоинти же `previous_response_id` менен алмаштырбаңыз.
+
+### Хостингдеги агентти деплой кылуу
+
+Хостингдеги агент фреймворк кодуңузду Foundry'де иштетет. Жогорудагы промпт агенттин мисалынан айырмаланып, бул жол тиркеменин кодун пакеттеп, деплой кылат жана **Foundry Project Manager** ролун, шайкеш долбоорду/моделди, ошондой эле Application Insights сыяктуу хостингдеги агенттин алдын ала талаптарын керектейт. Түзүү, деплой кылуу, чакыруу жана тазалоо кадамдарынын башынан аягына чейинки учурдагы тартиби үчүн [хостингдеги агенттер боюнча тез баштоо колдонмосун](https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/quickstart-hosted-agent) жана андагы [Microsoft Agent Framework Responses мисалын](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic) аткарыңыз.
+
+Учурдагы [14-сабактын LangGraph Responses хосту](../../../14-microsoft-agent-framework/code-samples/14-langchain-hosted-agent.py) фреймворк коду Responses протоколун локалдык түрдө кантип тейлей аларын көрсөтөт; ал өзүнчө Foundry деплойу эмес. Продакшн деплой паттерндери үчүн [16-сабакты](../16-deploying-scalable-agents/README.md) караңыз.
 
 ### Негизги түшүнүктөр
 
-Microsoft Foundry Agent Service'тин негизги түшүнүктөрү:
+- **Агенттин версиясы**: Foundry'де сакталган модель, нускамалар жана куралдар. Агентке аты менен кайрылуу кызматка ар бир кезекте ошол аныктаманы колдонууга мүмкүндүк берет.
+- **Маек**: эки чакыруу тең бөлүшкөн, кызмат тарабында сакталган тарых. Анын ID'син кайра колдонуу меню жардамчысына экинчи суроодогу "it" сөзү эмнеге тиешелүү экенин түшүнүүгө мүмкүндүк берет.
+- **Жооп**: бир кезектин натыйжасы, анда текст жана курал чакыруулар болушу мүмкүн. Тексттик жоопту `output_text`'тен окуңуз.
 
-- **Агент**. Microsoft Foundry Agent Service Microsoft Foundry менен интеграцияланган. Microsoft Foundry'де AI агент суроолорго жооп берүү (RAG), аракеттерди аткаруу же иш агымдарын толугу менен автоматташтыруу үчүн колдонула турган "акылдуу" микросервис катары иштейт. Ал буга генеративдик AI моделдеринин күчүн реалдуу дүйнөдөгү маалымат булактарына кирүүгө жана алар менен иштөөгө мүмкүндүк берген куралдар менен айкалыштыруу аркылуу жетишет. Агенттин мисалы:
-
-    ```python
-    agent = project_client.agents.create_agent(
-        model="gpt-5-mini",
-        name="my-agent",
-        instructions="You are helpful agent",
-        tools=code_interpreter.definitions,
-        tool_resources=code_interpreter.resources,
-    )
-    ```
-
-    Бул мисалда `gpt-5-mini` модели, `my-agent` аты жана `You are helpful agent` нускамасы менен агент түзүлгөн. Агентте кодду интерпретациялоо тапшырмаларын аткаруу үчүн куралдар жана ресурстар бар.
-
-- **Thread жана билдирүүлөр**. Thread – дагы бир маанилүү түшүнүк. Ал агент менен колдонуучунун ортосундагы маекти же өз ара аракеттешүүнү билдирет. Thread'дерди маектин жүрүшүн көзөмөлдөө, контексттик маалыматты сактоо жана өз ара аракеттешүүнүн абалын башкаруу үчүн колдонсо болот. Thread'дин мисалы:
-
-    ```python
-    thread = project_client.agents.create_thread()
-    message = project_client.agents.create_message(
-        thread_id=thread.id,
-        role="user",
-        content="Could you please create a bar chart for the operating profit using the following data and provide the file to me? Company A: $1.2 million, Company B: $2.5 million, Company C: $3.0 million, Company D: $1.8 million",
-    )
-    
-    # Ask the agent to perform work on the thread
-    run = project_client.agents.create_and_process_run(thread_id=thread.id, agent_id=agent.id)
-    
-    # Fetch and log all messages to see the agent's response
-    messages = project_client.agents.list_messages(thread_id=thread.id)
-    print(f"Messages: {messages}")
-    ```
-
-    Мурунку коддо thread түзүлөт. Андан кийин thread'ге билдирүү жөнөтүлөт. `create_and_process_run` чакыруусу менен агенттен thread боюнча иш аткаруу суралат. Акырында агенттин жообун көрүү үчүн билдирүүлөр алынып, логго жазылат. Билдирүүлөр колдонуучу менен агенттин ортосундагы маектин жүрүшүн көрсөтөт. Билдирүүлөр текст, сүрөт же файл сыяктуу ар кандай түрдө болушу мүмкүн экенин түшүнүү да маанилүү. Башкача айтканда, агенттин ишинин натыйжасы, мисалы, сүрөт же тексттик жооп болушу мүмкүн. Иштеп чыгуучу катары бул маалыматты жоопту андан ары иштетүү же колдонуучуга көрсөтүү үчүн колдоно аласыз.
-
-- **Microsoft Agent Framework менен интеграцияланат**. Microsoft Foundry Agent Service Microsoft Agent Framework менен үзгүлтүксүз иштейт. Демек, агенттерди `FoundryChatClient` аркылуу түзүп, продакшн сценарийлери үчүн Agent Service аркылуу деплой кыла аласыз.
+Кызматтын жашоо цикли жана башка тилдердеги мисалдар үчүн [Microsoft Foundry промпт агенттери боюнча тез баштоо колдонмосун](https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/prompt-agent) караңыз.
 
 **Колдонуу учурлары**: Microsoft Foundry Agent Service коопсуз, масштабдалуучу жана ийкемдүү AI агент деплойун талап кылган ишкана тиркемелери үчүн арналган.
 
@@ -405,6 +365,7 @@ Azure'да Foundry Agent Service конфигурация менен кодду�
 | Түрү | Бул эмне | Ким иштетет | Качан тандоо керек |
 | --- | --- | --- | --- |
 | Промпт агент | Модель, нускамалар жана куралдардын Responses API аркылуу чакырылуучу версиялуу конфигурациясы. | Оркестрацияны жана иштөө чөйрөсүн Foundry иштетет. | Оркестрация кодун деплой кылбастан эң тез жолду кааласаңыз. |
+| Microsoft Copilot harness менен промпт агент (preview) | Ошол эле промпт агент түрү, кошумча башкарылуучу harness иштөө чөйрөсү менен. | Harness'ти жана анын обочолонгон иш мейкиндигин Foundry иштетет. | Файлдар, куралдар же көндүмдөр менен колдоого алынган көп кадамдуу иш керек болуп, preview чектөөлөрүнө макул болсоңуз. |
 | Үнгө негизделген промпт агент | Voice Live аркылуу туташкан реалдуу убакыттагы үн агенти. | Үн оркестрациясын Foundry башкарат. | Үн оркестрациясын хостингге койбостон, оозеки өз ара аракеттешүү керек болсо. |
 | Хостингдеги агент (hosted agent) | Контейнерде иштеген сиздин кодуңуз жана фреймворкуңуз, мисалы Microsoft Agent Framework же LangGraph. | Агенттин логикасына сиз ээлик кыласыз; Foundry эндпоинтти, идентификацияны, масштабдоону жана байкоону берет. | Өзүңүздүн фреймворкуңуз, абалыңыз, middleware же көп агенттүү оркестрация керек болсо. Бул курстун Agent Framework кодун деплой кылуу жолу. |
 
@@ -483,7 +444,12 @@ Microsoft Agent Framework да `FoundryChatClient` жана Azure идентиф
 
 ## Код мисалдары
 
+Foundry notebook'у үчүн [курсту орнотуу жана кирүүнү текшерүү кадамдарын](../00-course-setup/README.md#жөндөөнү-текшерүү) аткарыңыз. Өзүнчө Azure OpenAI notebook'у моделди түз чакырат; анын ийгиликтүү иштеши Foundry долбооруңузга кирүү укугуңузду текшербейт.
+
+- Порталдагы көнүгүү: [Microsoft Foundry'де агент түзүү](../../../02-explore-agentic-frameworks/azure-ai-foundry-agent-creation.md)
 - Python: [Agent Framework (Microsoft Foundry)](../../../02-explore-agentic-frameworks/code_samples/02-python-agent-framework.ipynb)
+- Python: [Copilot harness (preview) менен Foundry промпт агентин түзүү жана чакыруу](../../../02-explore-agentic-frameworks/code_samples/02-foundry-harness-agent.py)
+- Python: [Хостингдеги Agent Framework агентин деплой кылуу](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic)
 - Python: [Agent Framework (Azure OpenAI Responses API)](../../../02-explore-agentic-frameworks/code_samples/02-python-agent-framework-azure-openai.ipynb)
 - .NET: [Agent Framework](../../../02-explore-agentic-frameworks/code_samples/02-dotnet-agent-framework.md)
 
@@ -497,6 +463,8 @@ Microsoft Agent Framework да `FoundryChatClient` жана Azure идентиф
 - <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agents-overview" target="_blank">Microsoft 365 Copilot'тун декларативдүү жана өз кыймылдаткычы бар агенттерин салыштыруу</a>
 - <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank">Microsoft Foundry Agent Service боюнча сереп</a>
 - <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents" target="_blank">Microsoft Foundry'деги промпт агенттер</a>
+- <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/quickstart-hosted-agent" target="_blank">Хостингдеги агентти деплой кылуу</a>
+- <a href="https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic" target="_blank">Microsoft Agent Framework'тун хостингдеги агент мисалы</a>
 - <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness" target="_blank">Microsoft Copilot harness'ти промпт агенттер менен колдонуу (preview)</a>
 - <a href="https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/" target="_blank">Foundry'деги Microsoft Copilot harness тууралуу жарыя (2026-жылдын 28-октябры)</a>
 - <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview" target="_blank">Copilot Studio'догу Microsoft Copilot harness (preview)</a>

@@ -121,7 +121,7 @@ LLM'дер менен промпттор аркылуу баарлашасыз. 
 
 ## Код мисалдары
 
-Иш жүзүндө көргүңүз келеби? Бул сабактын код мисалдары:
+Python notebook'ун иштетүүдөн мурун [курсту орнотуу жана кирүүнү текшерүү кадамдарын](../00-course-setup/README.md#жөндөөнү-текшерүү) аткарыңыз. Foundry долбооруна кирүү укугу бар жеке Microsoft аккаунту жетиштүү.
 
 - 🐍 Python: [Agent Framework](../../../01-intro-to-ai-agents/code_samples/01-python-agent-framework.ipynb)
 - 🔷 .NET: [Agent Framework](../../../01-intro-to-ai-agents/code_samples/01-dotnet-agent-framework.md)

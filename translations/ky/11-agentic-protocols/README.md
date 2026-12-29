@@ -80,6 +80,10 @@ MCP LLM'дерди куралдарга туташтырууга басым жа
 
 A2A'нын компоненттерин жана пайдасын, ошондой эле аны саякат тиркемебизде кантип колдонсо болорунун мисалын карайбыз.
 
+[Саякат агенти notebook'у](../../../11-agentic-protocols/code_samples/11-a2a-agent-framework.ipynb) агенттердин ортосундагы билдирүүлөрдү бир Python процессинин ичинде өткөрөт. Ал A2A кардарын же серверин эмес, [курстун стандарттуу жөндөөсүн](../00-course-setup/README.md) колдонот.
+
+Анын ордуна алыскы A2A агентине туташуу үчүн ошол эле чөйрөгө [кошумча A2A талаптарын](../../../11-agentic-protocols/code_samples/requirements-a2a.txt) орнотуңуз. Репозиторийдин түпкү папкасынан `python -m pip install -r 11-agentic-protocols/code_samples/requirements-a2a.txt` буйругун иштетиңиз. Ал Microsoft'тун preview абалындагы `agent-framework-a2a` адаптерин жана аны менен шайкеш `a2a-sdk` протокол китепканасын орнотот. Кардардын мисалын [A2A агентине туташуу](https://learn.microsoft.com/agent-framework/integrations/by-component/agent-services/a2a?pivots=programming-language-python) барагынан караңыз.
+
 ### A2A'нын негизги компоненттери
 
 A2A агенттердин ортосундагы байланышты камсыз кылууга жана алардын колдонуучунун кошумча тапшырмасын аткаруу үчүн бирге иштешине багытталган. Протоколдун ар бир компоненти буга салым кошот:
@@ -170,7 +174,8 @@ NLWeb'дин ар кандай компоненттерин, анын пайда
 ## Булактар
 
 - [MCP for Beginners](https://aka.ms/mcp-for-beginners)  
-- [MCP документациясы](https://learn.microsoft.com/python/api/overview/azure/ai-projects-readme)
+- [Agent Framework'тогу MCP куралдары](https://learn.microsoft.com/agent-framework/agents/tools/local-mcp-tools?pivots=programming-language-python)
+- [MCP SDK 2.x версиясына көчүү](https://learn.microsoft.com/agent-framework/support/upgrade/migrate-to-mcp-2-x)
 - [NLWeb репозиторийи](https://github.com/nlweb-ai/NLWeb)
 - [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python)
 

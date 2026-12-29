@@ -207,7 +207,7 @@ AI агенттер куралдарды татаал тапшырмаларды
 
 ### Microsoft Agent Framework
 
-<a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Agent Framework</a> – AI агенттерди түзүү үчүн ачык булактуу AI фреймворку. Ал куралдарды `@tool` декоратору бар Python функциялары катары аныктоого мүмкүндүк берип, функция чакырууну колдонуу процессин жөнөкөйлөтөт. Фреймворк модель менен кодуңуздун ортосундагы алмашууну өзү башкарат. Ошондой эле ал `FoundryChatClient` аркылуу File Search жана Code Interpreter сыяктуу даяр куралдарга жетүүнү камсыз кылат.
+<a href="https://learn.microsoft.com/agent-framework/overview/" target="_blank">Microsoft Agent Framework</a> – AI агенттерди түзүү үчүн ачык булактуу AI фреймворку. Ал куралдарды `@tool` декоратору бар Python функциялары катары аныктоого мүмкүндүк берип, функция чакырууну колдонуу процессин жөнөкөйлөтөт. Фреймворк модель менен кодуңуздун ортосундагы алмашууну өзү башкарат. Ошондой эле ал `FoundryChatClient` аркылуу File Search жана Code Interpreter сыяктуу даяр куралдарга жетүүнү камсыз кылат.
 
 Төмөнкү диаграмма Microsoft Agent Framework менен функция чакыруу процессин көрсөтөт:
 
@@ -267,64 +267,31 @@ async with web_search:
 
 ### Microsoft Foundry Agent Service
 
-<a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Foundry Agent Service</a> – иштеп чыгуучуларга негизги эсептөө жана сактоо ресурстарын башкаруунун кереги жок эле жогорку сапаттагы, кеңейтилүүчү AI агенттерди коопсуз түзүүгө, деплой кылууга жана масштабдоого мүмкүндүк берүү үчүн иштелип чыккан жаңыраак агенттик фреймворк. Ал ишкана деңгээлиндеги коопсуздугу бар толугу менен башкарылуучу кызмат болгондуктан, айрыкча ишкана тиркемелери үчүн пайдалуу.
+[Microsoft Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview) – экинчи агент фреймворку эмес, башкарылуучу кызмат. Куралдын кайда иштегени маанилүү: Code Interpreter сыяктуу хостингдеги куралдарды Foundry аткарат, ал эми өзүңүз аныктаган функциянын чакыруусун тиркемеңиз аткарып, натыйжасын кайтарышы керек. Маек (conversation) бир нече кезектин тарыхын сактай алат; эски (classic) thread/run API'ы талап кылынбайт.
 
-LLM API'ы менен түз иштеп чыгууга салыштырганда Microsoft Foundry Agent Service айрым артыкчылыктарды берет:
-
-- Автоматтык курал чакыруу – курал чакыруусун талдап, куралды чакырып, жоопту иштетүүнүн кереги жок; мунун баары эми сервер тарабында аткарылат
-- Коопсуз башкарылган маалымат – маектин абалын өзүңүз башкаргандын ордуна, керектүү бардык маалыматты сактоо үчүн thread'дерге таяна аласыз
-- Даяр куралдар – Bing, Azure AI Search жана Azure Functions сыяктуу маалымат булактарыңыз менен иштөө үчүн колдоно турган куралдар.
-
-Microsoft Foundry Agent Service'теги жеткиликтүү куралдарды эки категорияга бөлсө болот:
-
-1. Билим куралдары:
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/bing-grounding?tabs=python&pivots=overview" target="_blank">Bing Search менен негиздөө (Grounding)</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/file-search?tabs=python&pivots=overview" target="_blank">File Search</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/azure-ai-search?tabs=azurecli%2Cpython&pivots=overview-azure-ai-search" target="_blank">Azure AI Search</a>
-
-2. Аракет куралдары:
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/function-calling?tabs=python&pivots=overview" target="_blank">Функция чакыруу</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/code-interpreter?tabs=python&pivots=overview" target="_blank">Code Interpreter</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/openapi-spec?tabs=python&pivots=overview" target="_blank">OpenAPI менен аныкталган куралдар</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/azure-functions?pivots=overview" target="_blank">Azure Functions</a>
-
-Agent Service бул куралдарды `toolset` катары бирге колдонууга мүмкүндүк берет. Ошондой эле ал белгилүү бир маектин билдирүүлөрүнүн тарыхын сактаган `threads`'ти колдонот.
-
-Сиз Contoso деген компаниянын сатуу боюнча агентисиз дейли. Сатуу маалыматтарыңыз тууралуу суроолорго жооп бере алган маектешүүчү агентти иштеп чыккыңыз келет.
-
-Төмөнкү сүрөт сатуу маалыматтарыңызды талдоо үчүн Microsoft Foundry Agent Service'ти кантип колдонсо болорун көрсөтөт:
+Contoso компаниясындагы сатуу аналитигин элестетиңиз. Локалдык функция уруксат берилген сатуу көрсөткүчтөрүн ала алат. Андан кийин хостингдеги курал модель түзгөн кодду аналитиктин компьютеринде иштетпестен, ошол көрсөткүчтөрдү талдай алат.
 
 ![Агенттик кызмат иш жүзүндө](../../../04-tool-use/images/agent-service-in-action.jpg)
 
-Бул куралдардын каалаганын кызмат менен колдонуу үчүн клиент түзүп, куралды же куралдар топтомун аныктай алабыз. Муну иш жүзүндө ишке ашыруу үчүн төмөнкү Python кодун колдонсок болот. LLM куралдар топтомун карап, колдонуучунун суранычына жараша колдонуучу түзгөн `fetch_sales_data_using_sqlite_query` функциясын же даяр Code Interpreter'ди колдонууну чече алат.
+Төмөнкү мисал талдоо кадамын ойдон чыгарылган көрсөткүчтөр менен өзүнчө көрсөтөт. Ал туруктуу агент түзбөстөн, долбоордун Responses API'ын түз чакырат. [Code Interpreter](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter) колдоого алынган моделди жана аймакты талап кылат, ошондой эле контейнер үчүн өзүнчө төлөм алынышы мүмкүн. Ал сабактын notebook'у үчүн **талап кылынбайт**.
 
-```python 
+```python
 import os
+
 from azure.ai.projects import AIProjectClient
-from azure.identity import DefaultAzureCredential
-from fetch_sales_data_functions import fetch_sales_data_using_sqlite_query # fetch_sales_data_using_sqlite_query function which can be found in a fetch_sales_data_functions.py file.
-from azure.ai.projects.models import ToolSet, FunctionTool, CodeInterpreterTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-project_client = AIProjectClient.from_connection_string(
-    credential=DefaultAzureCredential(),
-    conn_str=os.environ["PROJECT_CONNECTION_STRING"],
-)
-
-# Initialize toolset
-toolset = ToolSet()
-
-# Initialize function calling agent with the fetch_sales_data_using_sqlite_query function and adding it to the toolset
-fetch_data_function = FunctionTool(fetch_sales_data_using_sqlite_query)
-toolset.add(fetch_data_function)
-
-# Initialize Code Interpreter tool and adding it to the toolset. 
-code_interpreter = CodeInterpreterTool()
-toolset.add(code_interpreter)
-
-agent = project_client.agents.create_agent(
-    model="gpt-5-mini", name="my-agent", instructions="You are helpful agent", 
-    toolset=toolset
-)
+load_dotenv()
+credential = AzureCliCredential(tenant_id=os.getenv("AZURE_TENANT_ID") or "")
+with AIProjectClient(endpoint=os.environ["AZURE_AI_PROJECT_ENDPOINT"], credential=credential) as project:
+    with project.get_openai_client() as client:
+        response = client.responses.create(
+            model=os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"],
+            tools=[{"type": "code_interpreter", "container": {"type": "auto"}}],
+            input="Use Python to calculate the mean of these quarterly sales figures: 120, 135, 128, 157.",
+        )
+        print(response.output_text)
 ```
 
 ## Ишенимдүү AI агенттерди түзүү үчүн Куралдарды колдонуу паттернин колдонууда эмнелерге өзгөчө көңүл буруу керек?
@@ -334,6 +301,8 @@ LLM'дер динамикалык түрдө түзгөн SQL'ге байлан�
 Тиркемени коопсуз чөйрөдө иштетүү коргоону дагы күчөтөт. Ишкана сценарийлеринде маалыматтар адатта операциялык системалардан алынып, өзгөртүлүп, колдонуучуга ыңгайлуу схемасы бар "окуу үчүн гана" маалымат базасына же маалымат кампасына (data warehouse) жүктөлөт. Бул ыкма маалыматтардын коопсуз болушун, натыйжалуулук жана жеткиликтүүлүк үчүн оптималдаштырылышын жана тиркеменин чектелген, "окуу үчүн гана" кирүү укугуна ээ болушун камсыз кылат.
 
 ## Код мисалдары
+
+[Foundry notebook'торун жөндөө](../00-course-setup/README.md#жөндөөнү-текшерүү) кадамдарын аткарыңыз. Python notebook'у локалдык курал функцияларын колдонот; ага алыскы курал сервери же моделдин API ачкычы керек эмес.
 
 - Python: [Agent Framework](../../../04-tool-use/code_samples/04-python-agent-framework.ipynb)
 - .NET: [Agent Framework](../../../04-tool-use/code_samples/04-dotnet-agent-framework.md)
@@ -346,7 +315,7 @@ LLM'дер динамикалык түрдө түзгөн SQL'ге байлан�
 
 - <a href="https://microsoft.github.io/build-your-first-agent-with-azure-ai-agent-service-workshop/" target="_blank">Azure AI Agents Service воркшобу</a>
 - <a href="https://github.com/Azure-Samples/contoso-creative-writer/tree/main/docs/workshop" target="_blank">Contoso Creative Writer көп агенттүү воркшобу</a>
-- <a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Agent Framework боюнча сереп</a>
+- <a href="https://learn.microsoft.com/agent-framework/overview/" target="_blank">Microsoft Agent Framework боюнча сереп</a>
 
 ## Бул агентти смоук тест менен текшерүү (милдеттүү эмес)
 
